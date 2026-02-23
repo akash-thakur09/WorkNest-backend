@@ -2,12 +2,10 @@ import { Request, Response } from 'express';
 import UserModel from '../models/User.model';
 import { handleControllerError } from '../utils/handleControllerError';
 
-<<<<<<< Updated upstream
-// This function is used to get the details of a specific employee
+// Get employee details by ID
 export const getEmployeeDetails = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    console.log('Fetching details for employee ID:', id);
     const user = await UserModel.findById(id).select('-passwordHash');
     if (!user) {
       return res.status(404).json({ message: 'Employee not found' });
@@ -18,16 +16,11 @@ export const getEmployeeDetails = async (req: Request, res: Response) => {
       user,
     });
   } catch (err) {
-    return res.status(500).json({ message: 'Server error', error: err });
+    return handleControllerError(res, err, 'Failed to fetch employee details');
   }
 };
 
-
-// This function updates the employee details
-// It checks if the user exists, updates the user details, and returns the updated user information
-=======
 // Update employee details
->>>>>>> Stashed changes
 export const updateEmployee = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;

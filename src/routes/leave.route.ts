@@ -15,14 +15,9 @@ import { validateRequest } from '../middleware/validateRequest';
 
 const router = Router();
 
-// leave Routes for Employee
-<<<<<<< Updated upstream
-router.post('/applyLeave/:employeeId', applyLeave);
-router.get('/getMyLeaves/:employeeId', protect, getLeavesByEmployeeId);
-router.put('/updateLeaveRequest/:id', protect, updateLeave);
-=======
+// Leave Routes for Employee
 router.post(
-  '/applyLeave',
+  '/applyLeave/:employeeId',
   protect,
   [
     body('fromDate').isISO8601().withMessage('fromDate must be a valid date'),
@@ -36,6 +31,8 @@ router.post(
   applyLeave
 );
 
+router.get('/getMyLeaves/:employeeId', protect, getLeavesByEmployeeId);
+
 router.put(
   '/updateLeaveRequest/:id',
   protect,
@@ -43,18 +40,14 @@ router.put(
   validateRequest,
   updateLeave
 );
->>>>>>> Stashed changes
+
 router.delete('/deleteLeaveRequest/:id', protect, deleteLeave);
 
-// leave Routes for HR
+// Leave Routes for HR
 router.get('/getAllLeaveRequests', protect, authorizeRoles('Admin', 'HR'), getAllLeaveRequestsByHR);
 
-// leave Routes for Manager
-<<<<<<< Updated upstream
+// Leave Routes for Manager
 router.get('/getLeavesByManagerId/:managerId', protect, authorizeRoles('Manager'), getLeavesByManagerId);
-router.put('/approveLeaveByManager/:managerId', protect, authorizeRoles('Manager'), approveLeaveByManager);
-=======
-router.get('/getLeavesByManagerId', protect, authorizeRoles('Manager'), getLeavesByManagerId);
 router.put(
   '/approveLeaveByManager/:id',
   protect,
@@ -63,7 +56,5 @@ router.put(
   validateRequest,
   approveLeaveByManager
 );
->>>>>>> Stashed changes
-
 
 export default router;

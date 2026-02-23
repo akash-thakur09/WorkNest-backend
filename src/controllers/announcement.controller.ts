@@ -41,16 +41,16 @@ export const getAllAnnouncements = async (req: Request, res: Response) => {
   }
 };
 
-<<<<<<< Updated upstream
-=======
 // 3️⃣ Get announcements visible to the logged-in user
 export const getVisibleAnnouncements = async (req: Request, res: Response) => {
   try {
-    const userRole = req.userRole; // Injected from token in protect middleware
+    const userRole = req.userRole;
 
     const announcements = await AnnouncementModel.find({
       $or: [{ visibility: 'All' }, { visibility: userRole }],
-    }).sort({ createdAt: -1 });
+    })
+      .populate('postedBy', 'fullName email role')
+      .sort({ createdAt: -1 });
 
     return res.status(200).json({
       message: 'Visible announcements for user',
@@ -61,7 +61,6 @@ export const getVisibleAnnouncements = async (req: Request, res: Response) => {
   }
 };
 
->>>>>>> Stashed changes
 // 4️⃣ Delete an announcement
 export const deleteAnnouncement = async (req: Request, res: Response) => {
   try {
