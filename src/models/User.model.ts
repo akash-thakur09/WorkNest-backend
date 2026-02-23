@@ -11,7 +11,6 @@ const UserSchema: Schema<IUser> = new Schema(
     email: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true,
     },
@@ -53,6 +52,9 @@ const UserSchema: Schema<IUser> = new Schema(
     timestamps: true, 
   }
 );
+
+UserSchema.index({ email: 1 }, { unique: true });
+UserSchema.index({ role: 1 });
 
 const UserModel = mongoose.model<IUser>('User', UserSchema);
 export default UserModel;

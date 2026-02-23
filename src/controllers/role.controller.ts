@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import RoleModel from '../models/Role.model';
+import { handleControllerError } from '../utils/handleControllerError';
 
 // 1️⃣ Create Role
 export const createRole = async (req: Request, res: Response) => {
@@ -13,9 +14,9 @@ export const createRole = async (req: Request, res: Response) => {
 
     const role = await RoleModel.create({ name, description });
 
-    res.status(201).json({ message: 'Role created', role });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(201).json({ message: 'Role created', role });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to create role');
   }
 };
 
@@ -23,9 +24,9 @@ export const createRole = async (req: Request, res: Response) => {
 export const getAllRoles = async (_req: Request, res: Response) => {
   try {
     const roles = await RoleModel.find().sort({ createdAt: -1 });
-    res.status(200).json({ message: 'All roles', roles });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(200).json({ message: 'All roles', roles });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch roles');
   }
 };
 
@@ -45,9 +46,9 @@ export const updateRole = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Role not found' });
     }
 
-    res.status(200).json({ message: 'Role updated', role: updated });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(200).json({ message: 'Role updated', role: updated });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to update role');
   }
 };
 
@@ -61,8 +62,8 @@ export const deleteRole = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Role not found' });
     }
 
-    res.status(200).json({ message: 'Role deleted' });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(200).json({ message: 'Role deleted' });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to delete role');
   }
 };

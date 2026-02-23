@@ -29,4 +29,7 @@ const AnnouncementSchema = new Schema<IAnnouncement>(
   { timestamps: true }
 );
 
+// Efficient filtering by visibility and expiry date
+AnnouncementSchema.index({ visibility: 1, expiryDate: 1 });
+
 export default mongoose.model<IAnnouncement>('Announcement', AnnouncementSchema);

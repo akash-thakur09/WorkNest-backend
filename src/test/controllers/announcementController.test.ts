@@ -13,13 +13,13 @@ describe('Create announcement', () => {
     let mockJson: jest.Mock;
     beforeEach(() => {
         mockReq = {
+            userId: '60c72b2f9b1d8c001c8e4e1a',
             body: {
                 title: 'Test Announcement',
                 message: 'This is a test announcement',
                 visibility: 'Employee',
                 expiryDate: new Date(),
-                userId: '60c72b2f9b1d8c001c8e4e1a'
-            }
+            },
         };
 
         mockJson = jest.fn();
@@ -46,16 +46,14 @@ describe('Create announcement', () => {
     })
 
     it('should handle server error and return 500', async () => {
+        (AnnouncementModel.create as jest.Mock).mockRejectedValue(new Error('Server error'));
 
-        (AnnouncementModel.create as jest.Mock).mockRejectedValue(new Error('Server error'))
+        await createAnnouncement(mockReq as Request, mockRes as Response);
 
-        await createAnnouncement(mockReq as Request, mockRes as Response)
-
-        expect(mockStatus).toHaveBeenCalledWith(500)
-
+        expect(mockStatus).toHaveBeenCalledWith(500);
         expect(mockJson).toHaveBeenCalledWith({
-            message: 'Server error',
-            error: expect.any(Error)
+            message: 'Failed to create announcement',
+            error: expect.any(String),
         });
     });
 })

@@ -29,4 +29,8 @@ const AttendanceSchema = new Schema<IAttendance>(
   { timestamps: true }
 );
 
+// Efficient lookups by employee and date
+AttendanceSchema.index({ employeeId: 1, date: -1 });
+AttendanceSchema.index({ date: -1 });
+
 export default mongoose.model<IAttendance>('Attendance', AttendanceSchema);

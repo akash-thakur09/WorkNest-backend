@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import AnnouncementModel from '../models/Announcement.model';
+import { handleControllerError } from '../utils/handleControllerError';
 
 // 1️⃣ Create a new announcement
 export const createAnnouncement = async (req: Request, res: Response) => {
@@ -11,35 +12,56 @@ export const createAnnouncement = async (req: Request, res: Response) => {
       message,
       visibility,
       expiryDate,
-      postedBy: req.body.userId, // from protect middleware
+      postedBy: req.userId, // injected from protect middleware
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: 'Announcement created successfully',
       data: announcement,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to create announcement');
   }
 };
 
-// 2️⃣ Get all announcements (public access)
-export const getAllAnnouncements = async (_req: Request, res: Response) => {
+// 2️⃣ Get all announcements (Admin / HR, paginated)
+export const getAllAnnouncements = async (req: Request, res: Response) => {
   try {
     const announcements = await AnnouncementModel.find()
       .populate('postedBy', 'fullName email role')
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'All announcements',
       count: announcements.length,
       data: announcements,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch announcements');
   }
 };
 
+<<<<<<< Updated upstream
+=======
+// 3️⃣ Get announcements visible to the logged-in user
+export const getVisibleAnnouncements = async (req: Request, res: Response) => {
+  try {
+    const userRole = req.userRole; // Injected from token in protect middleware
+
+    const announcements = await AnnouncementModel.find({
+      $or: [{ visibility: 'All' }, { visibility: userRole }],
+    }).sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      message: 'Visible announcements for user',
+      data: announcements,
+    });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch visible announcements');
+  }
+};
+
+>>>>>>> Stashed changes
 // 4️⃣ Delete an announcement
 export const deleteAnnouncement = async (req: Request, res: Response) => {
   try {
@@ -51,8 +73,8 @@ export const deleteAnnouncement = async (req: Request, res: Response) => {
     }
 
     await announcement.deleteOne();
-    res.status(200).json({ message: 'Announcement deleted successfully' });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(200).json({ message: 'Announcement deleted successfully' });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to delete announcement');
   }
 };

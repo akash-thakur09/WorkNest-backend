@@ -49,4 +49,8 @@ const LeaveSchema = new Schema<ILeave>(
   { timestamps: true }
 );
 
+// Common access patterns: by employee, manager, and applied date
+LeaveSchema.index({ employeeId: 1, appliedAt: -1 });
+LeaveSchema.index({ managerId: 1, appliedAt: -1 });
+
 export default mongoose.model<ILeave>('Leave', LeaveSchema);
