@@ -19,6 +19,7 @@ describe('Auth Middleware', () => {
         mockJson = jest.fn();
         mockStatus = jest.fn().mockReturnValue({ json: mockJson });
         next = jest.fn();
+        process.env.JWT_SECRET_KEY = 'test-secret';
         mockReq = {
             headers: {
                 authorization: 'Bearer qwertyuioasdfgh1234567890'
@@ -41,7 +42,7 @@ describe('Auth Middleware', () => {
     it('Should return 401 if token is invalid', async () => {
         (jwt.verify as jest.Mock).mockImplementation(() => {
             throw new Error('Invalid token');
-        })
+        });
 
         await protect(mockReq as Request, mockRes as Response, next);
         expect(mockStatus).toHaveBeenCalledWith(401);

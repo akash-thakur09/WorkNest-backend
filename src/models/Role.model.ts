@@ -20,5 +20,7 @@ const RoleSchema = new Schema<IRole>(
   { timestamps: true }
 );
 
+RoleSchema.index({ name: 1 }, { unique: true });
+
 const RoleModel = mongoose.model<IRole>('Role', RoleSchema);
 export default RoleModel;

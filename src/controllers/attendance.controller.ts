@@ -1,13 +1,19 @@
 import { Request, Response } from 'express';
+<<<<<<< Updated upstream
 import AttendanceModel from '../models/Attendance.model';
 import DailyAttendanceModel from '../models/DailyAttendance.model';
 import mongoose from 'mongoose';
+=======
+>>>>>>> Stashed changes
 import moment from 'moment';
+import AttendanceModel from '../models/Attendance.model';
+import { handleControllerError } from '../utils/handleControllerError';
+import { getPaginationParams } from '../utils/pagination';
 
 // 1️⃣ Mark Check-In
 export const markCheckIn = async (req: Request, res: Response) => {
   try {
-    const employeeId = req.body.userId;
+    const employeeId = req.userId;
     const todayDate = moment().format('YYYY-MM-DD');
     const currentTime = moment().format('HH:mm');
 
@@ -27,6 +33,7 @@ export const markCheckIn = async (req: Request, res: Response) => {
       status: 'Present',
     });
 
+<<<<<<< Updated upstream
     // Step 3: Link it in Attendance (or create new Attendance doc if not exists)
     let updatedAttendance;
     if (!attendanceDoc) {
@@ -49,13 +56,18 @@ export const markCheckIn = async (req: Request, res: Response) => {
   } catch (err) {
     console.error('Error marking check-in:', err);
     res.status(500).json({ message: 'Server error', error: err });
+=======
+    return res.status(201).json({ message: 'Check-in recorded', data: attendance });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to record check-in');
+>>>>>>> Stashed changes
   }
 };
 
 // 2️⃣ Mark Check-Out
 export const markCheckOut = async (req: Request, res: Response) => {
   try {
-    const employeeId = req.body.userId;
+    const employeeId = req.userId;
     const todayDate = moment().format('YYYY-MM-DD');
     const currentTime = moment().format('HH:mm');
 
@@ -89,6 +101,7 @@ export const markCheckOut = async (req: Request, res: Response) => {
     dailyAttendance.checkOut = currentTime;
     await dailyAttendance.save();
 
+<<<<<<< Updated upstream
     res.status(200).json({
       message: 'Check-out recorded successfully',
       data: {
@@ -101,12 +114,18 @@ export const markCheckOut = async (req: Request, res: Response) => {
   } catch (err) {
     console.error('Error marking check-out:', err);
     res.status(500).json({ message: 'Server error', error: err });
+=======
+    return res.status(200).json({ message: 'Check-out recorded', data: attendance });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to record check-out');
+>>>>>>> Stashed changes
   }
 };
 
 // 3️⃣ Get My Attendance History
 export const getMyAttendance = async (req: Request, res: Response) => {
   try {
+<<<<<<< Updated upstream
     const employeeId = req.params.id;
     console.log('Employee ID:', employeeId);
 
@@ -144,19 +163,43 @@ export const getMyAttendance = async (req: Request, res: Response) => {
   } catch (err) {
     console.error('Error fetching attendance:', err);
     res.status(500).json({ message: 'Server error', error: err });
+=======
+    const employeeId = req.userId;
+    const records = await AttendanceModel.find({ employeeId }).sort({ date: -1 });
+
+    return res
+      .status(200)
+      .json({ message: 'Attendance history', count: records.length, data: records });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch attendance history');
+>>>>>>> Stashed changes
   }
 };
 
 // 4️⃣ Get All Attendance (Admin/HR)
-export const getAllAttendance = async (_req: Request, res: Response) => {
+export const getAllAttendance = async (req: Request, res: Response) => {
   try {
-    const records = await AttendanceModel.find()
-      .populate('employeeId', 'fullName email role')
-      .sort({ date: -1 });
+    const { page, limit, skip } = getPaginationParams(req.query.page, req.query.limit, 20, 100);
 
-    res.status(200).json({ message: 'All attendance records', count: records.length, data: records });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    const [records, total] = await Promise.all([
+      AttendanceModel.find()
+        .populate('employeeId', 'fullName email role')
+        .sort({ date: -1 })
+        .skip(skip)
+        .limit(limit),
+      AttendanceModel.countDocuments(),
+    ]);
+
+    return res.status(200).json({
+      message: 'All attendance records',
+      page,
+      limit,
+      total,
+      count: records.length,
+      data: records,
+    });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch attendance records');
   }
 };
 

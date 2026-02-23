@@ -20,4 +20,6 @@ const DepartmentSchema = new Schema<IDepartment>(
   { timestamps: true }
 );
 
+DepartmentSchema.index({ name: 1 }, { unique: true });
+
 export default mongoose.model<IDepartment>('Department', DepartmentSchema);

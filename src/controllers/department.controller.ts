@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import DepartmentModel from '../models/Department.model';
+import { handleControllerError } from '../utils/handleControllerError';
 
 // 1️⃣ Create Department
 export const createDepartment = async (req: Request, res: Response) => {
@@ -13,12 +14,12 @@ export const createDepartment = async (req: Request, res: Response) => {
 
     const department = await DepartmentModel.create({ name, headId });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: 'Department created successfully',
       department,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to create department');
   }
 };
 
@@ -27,13 +28,13 @@ export const getAllDepartments = async (_req: Request, res: Response) => {
   try {
     const departments = await DepartmentModel.find().populate('headId', 'fullName email role');
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'All departments',
       count: departments.length,
       data: departments,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch departments');
   }
 };
 
@@ -53,12 +54,12 @@ export const updateDepartment = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Department not found' });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'Department updated successfully',
       department,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to update department');
   }
 };
 
@@ -72,8 +73,8 @@ export const deleteDepartment = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Department not found' });
     }
 
-    res.status(200).json({ message: 'Department deleted successfully' });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(200).json({ message: 'Department deleted successfully' });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to delete department');
   }
 };

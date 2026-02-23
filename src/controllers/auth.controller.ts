@@ -2,23 +2,22 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import UserModel from '../models/User.model';
 import { generateToken } from '../utils/generateToken';
+<<<<<<< Updated upstream
 import { join } from 'path';
 import { mainModule } from 'process';
+=======
+import { handleControllerError } from '../utils/handleControllerError';
+>>>>>>> Stashed changes
 
-
-// This function registers a new employee
-// It checks if the employee already exists, hashes the password, and creates a new employee in the database
-// It also generates a JWT token for the employee and returns it along with employee details
+// Register a new employee
 export const registerEmployee = async (req: Request, res: Response) => {
   try {
     const { fullName, email, password, role, joiningDate } = req.body;
 
-    if(!fullName || !email || !password || !role || !joiningDate){
-      return res.status(400).json({message:'All fields are required'});
+    const existingUser = await UserModel.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: 'User already exists' });
     }
-
-    const userExists = await UserModel.findOne({ email });
-    if (userExists) return res.status(400).json({ message: 'User already exists' });
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -42,33 +41,39 @@ export const registerEmployee = async (req: Request, res: Response) => {
         role: newUser.role,
       },
     });
-  } catch (err) {
-    return res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to register user');
   }
 };
 
-
-// This function logs in an existing employee
-// It checks if the user exists, compares the provided password with the stored hashed password,
+// Login an existing employee
 export const loginEmployee = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
 
     const user = await UserModel.findOne({ email });
+<<<<<<< Updated upstream
     if (!user){
       console.error('User not found:', email);
+=======
+    if (!user) {
+>>>>>>> Stashed changes
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
+<<<<<<< Updated upstream
     if (!isMatch){
       console.error('Invalid password for user:', email);
+=======
+    if (!isMatch) {
+>>>>>>> Stashed changes
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
     const token = generateToken(user._id.toString(), user.role);
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'Login successful',
       token,
       user: {
@@ -79,7 +84,8 @@ export const loginEmployee = async (req: Request, res: Response) => {
         managerId: user.managerId,
       },
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to login');
   }
 };
+

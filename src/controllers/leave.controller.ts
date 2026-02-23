@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import LeaveModel from '../models/Leave.model';
+import { handleControllerError } from '../utils/handleControllerError';
+import { getPaginationParams } from '../utils/pagination';
 
 // Leave controller for Employee { Apply, update, delete the leave request}
 
@@ -11,7 +13,11 @@ export const applyLeave = async (req: Request, res: Response) => {
     const { fromDate, toDate, leaveType, reason } = req.body;
     
     const newLeave = await LeaveModel.create({
+<<<<<<< Updated upstream
       employeeId: employeeId, // from auth middleware
+=======
+      employeeId: req.userId, // from auth middleware
+>>>>>>> Stashed changes
       managerId: req.body.managerId, // assuming managerId is passed in the request body
       fromDate,
       toDate,
@@ -21,12 +27,12 @@ export const applyLeave = async (req: Request, res: Response) => {
       appliedAt: new Date(),
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: 'Leave request submitted',
       leave: newLeave,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to submit leave request');
   }
 };
 
@@ -47,12 +53,12 @@ export const updateLeave = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Leave request not found' });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'Leave request updated',
       leave: updatedLeave,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to update leave request');
   }
 };
 
@@ -68,9 +74,9 @@ export const deleteLeave = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Leave request not found' });
     }
 
-    res.status(200).json({ message: 'Leave request deleted' });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    return res.status(200).json({ message: 'Leave request deleted' });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to delete leave request');
   }
 };
 
@@ -105,16 +111,24 @@ export const getLeavesByEmployeeId = async (req: Request, res: Response) => {
 // get /api/leave/manager/:managerId
 export const getLeavesByManagerId = async (req: Request, res: Response) => {
   try {
+<<<<<<< Updated upstream
     const { managerId } = req.params;
     
     const leaves = await LeaveModel.find({ managerId: managerId });
     
     res.status(200).json({
+=======
+    const managerId = req.userId;
+
+    const leaves = await LeaveModel.find({ managerId });
+
+    return res.status(200).json({
+>>>>>>> Stashed changes
       message: 'Leave requests fetched',
       leaves,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch leave requests for manager');
   }
 };
 
@@ -127,7 +141,7 @@ export const approveLeaveByManager = async (req: Request, res: Response) => {
 
     const updatedLeave = await LeaveModel.findByIdAndUpdate(
       id,
-      { status, updatedBy: req.body.employeeId },
+      { status, updatedBy: req.userId },
       { new: true }
     );
 
@@ -135,31 +149,41 @@ export const approveLeaveByManager = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Leave request not found' });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'Leave request updated',
       leave: updatedLeave,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to approve leave request');
   }
 };
 
 // get all leaves requests for HR {rejected, approved, pending all}
 // GET /api/leave/all-leave-requests
-export const getAllLeaveRequestsByHR = async (_req: Request, res: Response) => {
+export const getAllLeaveRequestsByHR = async (req: Request, res: Response) => {
   try {
-    const leaves = await LeaveModel.find()
-      .populate('employeeId', 'fullName email role')
-      .populate('approvedBy', 'fullName email role')
-      .sort({ appliedAt: -1 });
+    const { page, limit, skip } = getPaginationParams(req.query.page, req.query.limit, 20, 100);
 
-    res.status(200).json({
+    const [leaves, total] = await Promise.all([
+      LeaveModel.find()
+        .populate('employeeId', 'fullName email role')
+        .populate('updatedBy', 'fullName email role')
+        .sort({ appliedAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      LeaveModel.countDocuments(),
+    ]);
+
+    return res.status(200).json({
       message: 'All leave requests fetched successfully',
+      page,
+      limit,
+      total,
       count: leaves.length,
       data: leaves,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to fetch leave requests');
   }
 };
 

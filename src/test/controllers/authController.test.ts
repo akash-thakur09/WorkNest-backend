@@ -32,17 +32,6 @@ describe('registerEmployee', () => {
     jest.clearAllMocks();
   });
 
-  it('should return 400 if any field is missing', async () => {
-    const incompleteReq = { 
-        body: { ...req.body, email: undefined } 
-    } as Request;
-
-    await registerEmployee(incompleteReq, res as Response);
-
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ message: 'All fields are required' });
-  });
-
   it('should return 400 if user already exists', async () => {
     (UserModel.findOne as jest.Mock).mockResolvedValue(true);
 
@@ -96,8 +85,8 @@ describe('registerEmployee', () => {
 
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
-      message: 'Server error',
-      error: expect.any(Error),
+      message: 'Failed to register user',
+      error: expect.any(String),
     });
   });
 });

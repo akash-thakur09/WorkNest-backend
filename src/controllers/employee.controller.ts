@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import UserModel from '../models/User.model';
-import { generateToken } from '../utils/generateToken';
-import { protect } from '../middleware/auth.middleware';
+import { handleControllerError } from '../utils/handleControllerError';
 
+<<<<<<< Updated upstream
 // This function is used to get the details of a specific employee
 export const getEmployeeDetails = async (req: Request, res: Response) => {
   try {
@@ -25,6 +25,9 @@ export const getEmployeeDetails = async (req: Request, res: Response) => {
 
 // This function updates the employee details
 // It checks if the user exists, updates the user details, and returns the updated user information
+=======
+// Update employee details
+>>>>>>> Stashed changes
 export const updateEmployee = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -53,8 +56,8 @@ export const updateEmployee = async (req: Request, res: Response) => {
       message: 'Employee updated successfully',
       user: updatedUser,
     });
-  } catch (err) {
-    return res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to update employee');
   }
 };
 
@@ -72,7 +75,7 @@ export const deleteEmployee = async (req: Request, res: Response) => {
       message: 'Employee deleted successfully',
       user: deletedUser,
     });
-  } catch (err) {
-    return res.status(500).json({ message: 'Server error', error: err });
+  } catch (error) {
+    return handleControllerError(res, error, 'Failed to delete employee');
   }
 };
