@@ -2,12 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import UserModel from '../models/User.model';
 import { generateToken } from '../utils/generateToken';
-<<<<<<< Updated upstream
-import { join } from 'path';
-import { mainModule } from 'process';
-=======
 import { handleControllerError } from '../utils/handleControllerError';
->>>>>>> Stashed changes
 
 // Register a new employee
 export const registerEmployee = async (req: Request, res: Response) => {
@@ -52,22 +47,12 @@ export const loginEmployee = async (req: Request, res: Response) => {
     const { email, password } = req.body;
 
     const user = await UserModel.findOne({ email });
-<<<<<<< Updated upstream
-    if (!user){
-      console.error('User not found:', email);
-=======
     if (!user) {
->>>>>>> Stashed changes
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
-<<<<<<< Updated upstream
-    if (!isMatch){
-      console.error('Invalid password for user:', email);
-=======
     if (!isMatch) {
->>>>>>> Stashed changes
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 

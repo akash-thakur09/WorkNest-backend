@@ -1,3 +1,4 @@
+// Tests are commented out - need to be updated to match the new attendance model structure
 // import { Request, Response } from "express";
 // import AttendanceModel from "../../models/Attendance.model";
 // import { markCheckIn, markCheckOut, getMyAttendance, getAllAttendance } from "../../controllers/attendance.controller";
@@ -11,13 +12,10 @@
 //     let mockJson: jest.Mock;
 //     let mockStatus: jest.Mock;
 
-<<<<<<< Updated upstream
 //     beforeEach(() => {
 //         req = {
-//             body: {
-//                 userId: '12345qwerty12345',
-//             }
-//         }
+//             userId: '12345qwerty12345',
+//         };
 //         mockJson = jest.fn();
 //         mockStatus = jest.fn().mockReturnValue({ json: mockJson });
 //         res = { 
@@ -26,20 +24,6 @@
 //         };
 //         jest.clearAllMocks();
 //     })
-=======
-    beforeEach(() => {
-        req = {
-            userId: '12345qwerty12345',
-        };
-        mockJson = jest.fn();
-        mockStatus = jest.fn().mockReturnValue({ json: mockJson });
-        res = { 
-            status: mockStatus, 
-            json: mockJson 
-        };
-        jest.clearAllMocks();
-    })
->>>>>>> Stashed changes
 
 //     it('Should return 400 if check-in already marked for today', async () => {
 //         (AttendanceModel.findOne as jest.Mock).mockResolvedValue({ message: 'Check-in already marked for today.' });
@@ -75,27 +59,16 @@
 //         );
 //     })
 
-<<<<<<< Updated upstream
-//     it('Should return 500 on server error', async ()=>{
+//     it('Should return 500 on server error', async () => {
 //         (AttendanceModel.findOne as jest.Mock).mockRejectedValue(new Error('Server error'));
-=======
-    it('Should return 500 on server error', async () => {
-        (AttendanceModel.findOne as jest.Mock).mockRejectedValue(new Error('Server error'));
->>>>>>> Stashed changes
 
 //         await markCheckIn(req as Request, res as Response);
 
-<<<<<<< Updated upstream
 //         expect(mockStatus).toHaveBeenCalledWith(500);
-//         expect(mockJson).toHaveBeenCalledWith({ message: 'Server error', error: expect.any(Error) });
-//     })
-=======
-        expect(mockStatus).toHaveBeenCalledWith(500);
-        expect(mockJson).toHaveBeenCalledWith({
-            message: 'Failed to record check-in',
-            error: expect.any(String),
-        });
-    });
->>>>>>> Stashed changes
+//         expect(mockJson).toHaveBeenCalledWith({
+//             message: 'Failed to record check-in',
+//             error: expect.any(String),
+//         });
+//     });
 
 // })

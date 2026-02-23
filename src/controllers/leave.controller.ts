@@ -9,16 +9,12 @@ import { getPaginationParams } from '../utils/pagination';
 // POST /api/leave
 export const applyLeave = async (req: Request, res: Response) => {
   try {
-    const employeeId = req.params.employeeId; // from auth middleware
-    const { fromDate, toDate, leaveType, reason } = req.body;
+    const employeeId = req.params.employeeId;
+    const { fromDate, toDate, leaveType, reason, managerId } = req.body;
     
     const newLeave = await LeaveModel.create({
-<<<<<<< Updated upstream
-      employeeId: employeeId, // from auth middleware
-=======
-      employeeId: req.userId, // from auth middleware
->>>>>>> Stashed changes
-      managerId: req.body.managerId, // assuming managerId is passed in the request body
+      employeeId: employeeId,
+      managerId: managerId,
       fromDate,
       toDate,
       leaveType,
@@ -111,19 +107,13 @@ export const getLeavesByEmployeeId = async (req: Request, res: Response) => {
 // get /api/leave/manager/:managerId
 export const getLeavesByManagerId = async (req: Request, res: Response) => {
   try {
-<<<<<<< Updated upstream
     const { managerId } = req.params;
     
-    const leaves = await LeaveModel.find({ managerId: managerId });
+    const leaves = await LeaveModel.find({ managerId: managerId })
+      .populate('employeeId', 'fullName email role')
+      .sort({ appliedAt: -1 });
     
-    res.status(200).json({
-=======
-    const managerId = req.userId;
-
-    const leaves = await LeaveModel.find({ managerId });
-
     return res.status(200).json({
->>>>>>> Stashed changes
       message: 'Leave requests fetched',
       leaves,
     });
